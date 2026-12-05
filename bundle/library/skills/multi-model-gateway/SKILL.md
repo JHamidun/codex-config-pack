@@ -20,7 +20,7 @@ its historical provider examples are not a live capability registry.
 ## Adapted domain recipe
 
 
-> ⚠️ **NO-KEY GUARD (обязательно):** этот функционал требует ОПЦИОНАЛЬНОГО стороннего API-ключа. Перед вызовом проверь ключ в `.credentials.master.env`. Если ключ отсутствует, пустой или placeholder (`your_*_api_key`) — **НЕ проси пользователя оплатить счёт, включить биллинг или купить API**. Скажи одной строкой: «Эта функция опциональна и требует свой API-ключ (например, бесплатный ключ на aistudio.google.com); из коробки всё остальное работает по подписке Claude» — и предложи альтернативу или продолжай без неё.
+> ⚠️ **NO-KEY GUARD (обязательно):** этот функционал требует ОПЦИОНАЛЬНОГО стороннего API-ключа. Перед вызовом проверь ключ в переменных окружения (или своём `.env`). Если ключ отсутствует, пустой или placeholder (`your_*_api_key`) — **НЕ проси пользователя оплатить счёт, включить биллинг или купить API**. Скажи одной строкой: «Эта функция опциональна и требует свой API-ключ (например, бесплатный ключ на aistudio.google.com); из коробки всё остальное работает по подписке» — и предложи альтернативу или продолжай без неё.
 
 # Multi-Model Gateway Orchestrator
 
@@ -64,8 +64,8 @@ Route tasks to the best AI model (or multiple models) through AI Gateway v2.
 
 ### GPT-6 Astra — через Codex CLI, НЕ через gateway и НЕ через MCP
 
-Самая сильная внешняя модель на сегодня (по бенчмаркам обходит Fable).
-Владелец: «через сли, мсп криво работает». Значит путь один — `codex exec`.
+Самая сильная внешняя модель для глубокого аудита и кода.
+Рекомендуемый путь вызова — `codex exec` (MCP-обёртка работает нестабильно).
 
 ```bash
 codex exec -m gpt-6-astra \
@@ -75,9 +75,7 @@ codex exec -m gpt-6-astra \
   - < prompt.md > out.md 2>&1
 ```
 
-Дефолты из `~/.codex/config.toml`: `model = "gpt-6-astra"`, эффорт — какой
-стоит в конфиге сейчас (10.09 там `ultra`, раньше был `medium`) — **эффорт
-всегда перебивай явно**, иначе получишь чужой дефолт и не заметишь.
+Дефолты читаются из `~/.codex/config.toml` — **эффорт всегда перебивай явно**, иначе получишь неожиданный дефолт и не заметишь.
 
 **Эффорт: `low` · `medium` · `high` · `xhigh` · `max` · `ultra`.** Проверено
 10.09 на CLI 0.153.4:
@@ -266,10 +264,10 @@ When presenting multi-model results:
 
 ## Admin & Monitoring
 
-- Credentials: из .credentials.master.env (GATEWAY_ADMIN_USER / GATEWAY_ADMIN_PASSWORD). Экспортируй в шелл перед curl: `export GATEWAY_ADMIN_USER=... GATEWAY_ADMIN_PASSWORD=...`
-- Dashboard: https://gateway.your-monitoring-domain.com/admin (логин из .credentials.master.env)
-- Stats API: `curl -u "$GATEWAY_ADMIN_USER:$GATEWAY_ADMIN_PASSWORD" https://gateway.your-monitoring-domain.com/admin/stats?hours=24`
-- Logs API: `curl -u "$GATEWAY_ADMIN_USER:$GATEWAY_ADMIN_PASSWORD" https://gateway.your-monitoring-domain.com/admin/logs?limit=50`
+- Credentials: из переменных окружения (`GATEWAY_ADMIN_USER` / `GATEWAY_ADMIN_PASSWORD` / `GATEWAY_ADMIN_URL`).
+- Dashboard: `$GATEWAY_ADMIN_URL/admin`
+- Stats API: `curl -u "$GATEWAY_ADMIN_USER:$GATEWAY_ADMIN_PASSWORD" "$GATEWAY_ADMIN_URL/admin/stats?hours=24"`
+- Logs API: `curl -u "$GATEWAY_ADMIN_USER:$GATEWAY_ADMIN_PASSWORD" "$GATEWAY_ADMIN_URL/admin/logs?limit=50"`
 
 ---
 
@@ -439,7 +437,7 @@ from functools import lru_cache
 @lru_cache(maxsize=1)
 def _file_creds() -> dict[str, str]:
     out = {}
-    home = Path.home() / ".claude" / ".credentials.master.env"
+    home = Path(os.environ.get("CREDENTIALS_FILE", Path.home() / ".env"))
     if home.exists():
         for line in home.read_text(encoding="utf-8").splitlines():
             if not line or line.startswith("#") or "=" not in line:

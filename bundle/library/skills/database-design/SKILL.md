@@ -72,13 +72,12 @@ SQLite (FTS5 + BM25-ранжирование, оконные функции, `js
 ломает FTS5, `LIKE`/`lower()` не знают кириллицы, `SUM(CASE)` без ELSE даёт NULL),
 аналитический диалект PostgreSQL, агрегации MongoDB с картой SQL→pipeline,
 паттерны (CTE-шаги, когортное удержание, воронка, дедупликация). SQLite-раздел
-проверен запусками на `chats.db` и `graph.db`.
+включает проверенные паттерны FTS5 и графовых таблиц.
 
 ## ER-диаграммы из схемы (liam)
 
 `@liam-hq/cli` — интерактивные ER-диаграммы (React Flow, HTML) из
 Prisma/PostgreSQL/drizzle-схем. Работает через `npx`, ставить ничего не нужно.
-Проверено 2026-07-19 на ClientProjectA (61 модель).
 
 **Prisma (одиночный файл):**
 ```bash
@@ -99,13 +98,12 @@ drizzle/psql — либо `--format drizzle` на schema-файлы, либо `p
 npx http-server -c-1 liam-erd/
 ```
 
-**Гочи (Windows / Prisma 7 multi-file — ClientProjectA):**
+**Гочи (Windows / Prisma 7 multi-file):**
 - Абсолютный Windows-путь с глобом (`C:/...*.prisma`) → `ERROR: fetch failed`. Запускай из директории схемы с относительным путём.
 - Bundled Prisma 6.8.2 не понимает multi-file schema и generator `provider = "prisma-client"` (Prisma 7): конкатенируй файлы в один temp `merged.prisma`, замени generator на `prisma-client-js` и добавь `url = env("DATABASE_URL")` в datasource — затем build проходит.
 - Гоча из практики: в монорепо Prisma-схема часто лежит НЕ в `<repo>/prisma/`, а глубже —
   например `packages/tools/prisma/schema/{core,crm,pms}.prisma`. Перед правкой найди её
   фактическое место (`generator`/`datasource` блоки), а не полагайся на соглашение.
 
-**Когда полезно:** ревью схемы перед миграцией (ClientProjectD LMS/CRM,
-ClientProjectB, ClientProjectC, ClientProjectA), онбординг в чужую БД, проверка
+**Когда полезно:** ревью схемы перед миграцией, онбординг в чужую БД, проверка
 связей после новых моделей, скриншот диаграммы в доку/КП.
